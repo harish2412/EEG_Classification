@@ -1,47 +1,63 @@
-# EEG Classification for Epilepsy Detection
+# EEG Epilepsy Detection
 
-Deep-learning based classification of EEG signals into seizure vs. non‑seizure events using the Bonn EEG dataset.
+A notebook that trains a CNN and an LSTM to classify EEG recordings from the Bonn EEG dataset into two groups.
 
-## Overview
-- **Goal:** Support epilepsy diagnosis by classifying EEG segments.
-- **Dataset:** Bonn EEG
-- **Methods:**
-  - Preprocessing: band‑pass filtering (1–50 Hz), 3‑second windowing, handling corrupt/missing entries
-  - Feature extraction: time‑domain (mean, std, skewness, kurtosis, RMS), frequency‑domain (spectral entropy, PSD)
-  - Class balancing: SMOTE
-  - Models: CNN (spatial features), LSTM (temporal dependencies)
+## Background
 
-## Results (summary)
-- CNN: ~77% accuracy, F1 ≈ 0.68
-- LSTM: ~81% accuracy, F1 ≈ 0.74 (better recall; fewer false negatives)
+This was a group project for IE 6400 Foundations of Data Analytics Engineering at Northeastern University. The notebook lists it as Project 3 by Group 17.
 
-## Repository Contents
-- `eeg_classification.ipynb` — Jupyter notebook with the full pipeline
-- `Project_Report.pdf` — final written report
-- `requirements.txt` — Python dependencies
-- `.gitignore` — ignore rules
-- `LICENSE` — MIT license
+## How it works
 
-## Setup
+**Data.** The Bonn dataset has five sets of recordings named F, N, O, S, and Z. The notebook loads 100 recordings from each set. Every recording has 4,097 samples, so the full array is 500 by 4,097. No values are missing.
+
+**Labels.** The notebook treats sets Z and O as healthy and sets N, F, and S as seizure. That makes 200 recordings in one class and 300 in the other.
+
+**Split.** The recordings are split 60/20/20 with stratification. That gives 300 for training, 100 for validation, and 100 for testing.
+
+**Filtering and features.** The notebook applies a low-pass Butterworth filter at 50 Hz and plots raw and filtered signals side by side. It also computes features for each recording and prints them. The time features are mean, standard deviation, skewness, kurtosis, and RMS. The frequency features are the peak frequency and spectral entropy from Welch's method. The filtering and features are used for analysis, and the models train on the raw recordings.
+
+**Models.** Both models are small Keras networks with a sigmoid output.
+
+- The CNN has one 1D convolution layer with 64 filters, max pooling, and a 64 unit dense layer.
+- The LSTM has one LSTM layer with 64 units.
+
+Each is trained for 10 epochs with Adam and binary cross entropy. The LSTM is then trained for 10 more epochs with early stopping on validation loss.
+
+## Results
+
+| Model | Test accuracy | F1 |
+|---|---|---|
+| CNN | 77% | 0.68 |
+| LSTM | 81% | 0.74 |
+
+The accuracies come from the notebook output on the 100 recording test set. The F1 scores come from the Quantitative Analysis part of the Results and Evaluation section in `Project_Report.pdf`. The report notes that the LSTM made fewer false negatives than the CNN.
+
+## Tech
+
+- Python, NumPy, pandas, and SciPy
+- TensorFlow and Keras for the models
+- scikit-learn for the split and the metrics
+- matplotlib and seaborn for the plots
+
+## Data
+
+The Bonn recordings are not in this repo. The notebook expects one folder per set (F, N, O, S, Z), each holding that set's `.txt` files. The folder path is hard coded in the first code cell, so change it to where you saved the data.
+
+## How to run
+
 ```bash
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-# source .venv/bin/activate
-
+.venv\Scripts\activate        # on macOS or Linux use source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Usage
-Open the notebook and run cells in order:
-```text
-eeg_classification.ipynb
+Open `eeg_classification.ipynb` in Jupyter or VS Code and run the cells in order.
+
+## Project structure
+
 ```
-
-## Notes
-- Keep raw EEG files out of the repo unless they are tiny; link to sources instead.
-- If you read .edf files directly, you may add `mne` to requirements later.
-
-## Author
-Harish Padmanabhan
+eeg_classification.ipynb   Loading, filtering, features, models, and evaluation
+Project_Report.pdf         Final written report
+requirements.txt
+LICENSE                    MIT
+```
