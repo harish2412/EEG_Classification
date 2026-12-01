@@ -1,10 +1,10 @@
 # EEG Classification for Epilepsy Detection
 
-Deep-learning based classification of EEG signals into seizure vs. non‑seizure events using the CHB-MIT and Bonn EEG datasets.
+Deep-learning based classification of EEG signals into seizure vs. non‑seizure events using the Bonn EEG dataset.
 
 ## Overview
 - **Goal:** Support epilepsy diagnosis by classifying EEG segments.
-- **Datasets:** CHB‑MIT, Bonn EEG
+- **Dataset:** Bonn EEG
 - **Methods:**
   - Preprocessing: band‑pass filtering (1–50 Hz), 3‑second windowing, handling corrupt/missing entries
   - Feature extraction: time‑domain (mean, std, skewness, kurtosis, RMS), frequency‑domain (spectral entropy, PSD)
